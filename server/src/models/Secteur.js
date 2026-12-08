@@ -15,6 +15,23 @@ const secteurSchema = new mongoose.Schema(
       required: [true, "Sector label is required"],
       trim: true,
     },
+    color: {
+      type: String,
+      required: [true, "Secteur color is required"],
+      match: /^#[0-9A-Fa-f]{6}$/,
+    },
+
+    boundary: {
+      type: {
+        type: String,
+        enum: ["Polygon", "MultiPolygon"],
+        required: true,
+      },
+      coordinates: {
+        type: mongoose.Schema.Types.Mixed,
+        required: true,
+      },
+    },
 
     isActive: {
       type: Boolean,
