@@ -8,21 +8,21 @@ const loginUser = async (email, password) => {
   }).select("+password");
 
   if (!user) {
-    const error = new Error("Invalid email or passwoerd");
-    error.statuseCode = 401;
+    const error = new Error("Invalid email or password");
+    error.statusCode = 401;
     throw error;
   }
 
   const isPasswordValid = await bcrypt.compare(password, user.password);
 
   if (!isPasswordValid) {
-    const error = new Error("imvalid email or password");
+    const error = new Error("Invalid email or password");
     error.statusCode = 401;
     throw error;
   }
 
   if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRIT is not configured");
+    throw new Error("JWT_SECRET is not configured");
   }
 
   const token = jwt.sign(
