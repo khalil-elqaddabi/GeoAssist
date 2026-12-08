@@ -41,12 +41,19 @@ const userSchema = new mongoose.Schema(
       coordinates: {
         type: [Number],
         validate: {
-          validator: (coordinates) =>
-            coordinates.length === 2 &&
-            coordinates[0] >= -180 &&
-            coordinates[0] <= 180 &&
-            coordinates[1] >= -90 &&
-            coordinates[1] <= 90,
+          validator: function (coordinates) {
+            if (!coordinates || coordinates.length === 0) {
+              return true;
+            }
+
+            return (
+              coordinates.length === 2 &&
+              coordinates[0] >= -180 &&
+              coordinates[0] <= 180 &&
+              coordinates[1] >= -90 &&
+              coordinates[1] <= 90
+            );
+          },
           message: "Invalid GeoJSON coordinates",
         },
       },
