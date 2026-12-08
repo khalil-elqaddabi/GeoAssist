@@ -1,9 +1,35 @@
 import { useState } from "react";
 import { Eye, EyeOff, Mail, Lock, MapPinned, ArrowRight } from "lucide-react";
 import loginBackground from "../assets/login-page.webp";
+import api from "../services/api";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    setError("");
+    setLoading(true);
+    try {
+      const result = await api("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      });
+      console.log("login passed", result);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <main
@@ -38,7 +64,7 @@ export default function Login() {
         </div>
 
         {/* Form */}
-        <form className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {/* Email */}
           <div>
             <label
@@ -61,6 +87,8 @@ export default function Login() {
                 className="w-full bg-transparent py-3.5
     text-slate-900 outline-none
     placeholder:text-slate-600"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </div>
           </div>
@@ -87,6 +115,8 @@ export default function Login() {
                 className="w-full bg-transparent py-3.5
       text-slate-900 outline-none
       placeholder:text-slate-600"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
 
               <button
@@ -115,6 +145,12 @@ export default function Login() {
               Forgot password?
             </a>
           </div>
+          {/* error */}
+          {error && (
+            <p className="text-sm text-red-700 bg-red-100/70 p-3 rounded-lg">
+              {error}
+            </p>
+          )}
 
           {/* Submit */}
           <button
@@ -124,12 +160,14 @@ export default function Login() {
             py-3.5 font-semibold text-white
             shadow-lg shadow-blue-600/20"
           >
-            Sign in
-            <ArrowRight
-              size={19}
-              className="transition-transform
-              group-hover:translate-x-1"
-            />
+            {loading ? "Signing in..." : "Sign in"}
+
+            {!loading && (
+              <ArrowRight
+                size={19}
+                className="transition-transform group-hover:translate-x-1"
+              />
+            )}
           </button>
         </form>
 
