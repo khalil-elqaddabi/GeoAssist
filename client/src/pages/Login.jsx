@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Eye, EyeOff, Mail, Lock, MapPinned, ArrowRight } from "lucide-react";
 import loginBackground from "../assets/login-page.webp";
 import api from "../services/api";
+import { useNavigate } from "react-router-dom";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -9,7 +10,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
+  const navigate = useNavigate();
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -23,7 +24,20 @@ export default function Login() {
           password,
         }),
       });
-      console.log("login passed", result);
+      // console.log("login passed", result);
+      if (result.user.role === "client") {
+        localStorage.setItem("token", result.token);
+        localStorage.setItem("user", JSON.stringify(result.user));
+
+        navigate("/client/dashboard");
+      } else if (result.user.role === "technicien") {
+        localStorage.setItem("token", result.token);
+        localStorage.setItem("user", JSON.stringify(result.user));
+
+        navigate("/technicien/dashboard");
+      } else {
+        setError("Unknown user role");
+      }
     } catch (error) {
       setError(error.message);
     } finally {
