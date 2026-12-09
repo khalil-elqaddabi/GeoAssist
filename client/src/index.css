@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Card entrance */
+.login-card {
+  animation: cardEntrance 0.8s ease-out both;
+  transition:
+    transform 0.4s ease,
+    box-shadow 0.4s ease,
+    border-color 0.4s ease;
+}
+
+/* Card hover */
+.login-card:hover {
+  transform: translateY(-8px) scale(1.015);
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+}
+
+/* Entrance animation */
+@keyframes cardEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(35px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Floating icon */
+.floating-icon {
+  animation: floating 3s ease-in-out infinite;
+  transition: transform 0.3s ease;
+}
+
+.login-card:hover .floating-icon {
+  transform: rotate(-8deg) scale(1.1);
+}
+
+@keyframes floating {
+  0%, 100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+/* Inputs */
+.input-container {
+  transition: all 0.3s ease;
+}
+
+.input-container:focus-within {
+  border-color: #2563eb;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+/* Button */
+.login-button {
+  transition: all 0.3s ease;
+}
+
+.login-button:hover {
+  transform: translateY(-3px);
+  background-color: #1d4ed8;
+  box-shadow: 0 12px 25px rgba(37, 99, 235, 0.3);
+}
+
+.login-button:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .login-card,
+  .floating-icon {
+    animation: none;
+    transition: none;
+  }
+}
