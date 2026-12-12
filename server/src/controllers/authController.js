@@ -2,8 +2,8 @@ import loginUser from  "../services/authService.js"
 
 const login = async (req,res,next) => {
     try {
-        const {email,password} =req.body
-        if(!email || !password) {
+        const { email, password } = req.body || {};
+        if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
             return res.status(400).json({
                 message:"email and password are required"
             })
@@ -18,4 +18,23 @@ const login = async (req,res,next) => {
         next(error)
     }
 }
-export {login}
+
+
+const getMe = async (req, res, next) => {
+    try {
+        return res.status(200).json({
+            user: {
+                id: req.user._id,
+                name: req.user.name,
+                email: req.user.email,
+                role: req.user.role,
+                availability: req.user.availability,
+                location: req.user.location,
+            }
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export { login, getMe };
