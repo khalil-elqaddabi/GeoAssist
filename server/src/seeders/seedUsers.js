@@ -7,32 +7,38 @@ import User from "../models/User.js";
 
 const seedUsers = async () => {
   try {
+    if (!process.env.SEED_CLIENT_PASSWORD || !process.env.SEED_TECHNICIAN_PASSWORD) {
+      throw new Error(
+        "Set SEED_CLIENT_PASSWORD and SEED_TECHNICIAN_PASSWORD in server/.env before seeding users",
+      );
+    }
+
     await connectDB();
 
     const users = [
       {
         name: "Client One",
         email: "client1@gmail.com",
-        password: "pass",
+        password: process.env.SEED_CLIENT_PASSWORD,
         role: "client",
       },
       {
         name: "Client Two",
         email: "client2@gmail.com",
-        password: "pass",
+        password: process.env.SEED_CLIENT_PASSWORD,
         role: "client",
       },
       {
         name: "Technician One",
         email: "technicien1@gmail.com",
-        password: "pass",
+        password: process.env.SEED_TECHNICIAN_PASSWORD,
         role: "technicien",
         availability: false,
       },
       {
         name: "Technician Two",
         email: "technicien2@gmail.com",
-        password: "pass",
+        password: process.env.SEED_TECHNICIAN_PASSWORD,
         role: "technicien",
         availability: false,
       },

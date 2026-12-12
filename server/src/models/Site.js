@@ -37,7 +37,9 @@ const siteSchema = new mongoose.Schema(
         required: true,
         validate: {
           validator: (coordinates) =>
+            Array.isArray(coordinates) &&
             coordinates.length === 2 &&
+            coordinates.every(Number.isFinite) &&
             coordinates[0] >= -180 &&
             coordinates[0] <= 180 &&
             coordinates[1] >= -90 &&
