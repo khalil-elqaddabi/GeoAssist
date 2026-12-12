@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
+import { Building2, CheckCircle2, MapPin } from "lucide-react";
 import { createSite } from "../../services/siteService";
 import api from "../../services/api";
+import Button from "../ui/Button";
+import ErrorMessage from "../ui/ErrorMessage";
 
 export default function CreateSiteForm({ onSiteCreated, selectedLocation }) {
   const [formData, setFormData] = useState({
@@ -94,14 +97,27 @@ export default function CreateSiteForm({ onSiteCreated, selectedLocation }) {
     }
   };
 
+  const inputClass =
+    "h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm text-[#0F172A] outline-none transition-colors placeholder:text-slate-400 focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/15";
+
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm mb-6">
-      <h2 className="text-xl font-semibold mb-5">Create New Site</h2>
+    <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_0_rgba(15,23,42,0.03)] sm:p-6">
+      <div className="mb-5 flex items-start gap-3 border-b border-slate-100 pb-4">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0D9488]">
+          <Building2 size={16} />
+        </span>
+        <div>
+          <h3 className="text-[15px] font-semibold text-[#0F172A]">Create a site</h3>
+          <p className="mt-0.5 text-xs text-[#64748B]">
+            Choose a point on the map, then add its details.
+          </p>
+        </div>
+      </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Site name */}
         <div>
-          <label className="block text-sm font-medium mb-1">Site Name</label>
+          <label className="mb-1.5 block text-sm font-medium text-[#0F172A]">Site name</label>
 
           <input
             type="text"
@@ -109,14 +125,14 @@ export default function CreateSiteForm({ onSiteCreated, selectedLocation }) {
             value={formData.name}
             onChange={handleChange}
             required
-            className="w-full border rounded-lg p-3"
+            className={inputClass}
             placeholder="My House"
           />
         </div>
 
         {/* Address */}
         <div>
-          <label className="block text-sm font-medium mb-1">Address</label>
+          <label className="mb-1.5 block text-sm font-medium text-[#0F172A]">Address</label>
 
           <input
             type="text"
@@ -124,22 +140,22 @@ export default function CreateSiteForm({ onSiteCreated, selectedLocation }) {
             value={formData.address}
             onChange={handleChange}
             required
-            className="w-full border rounded-lg p-3"
+            className={inputClass}
             placeholder="Marrakech, Gueliz"
           />
         </div>
 
         {/* Sector */}
         <div>
-          <label className="block text-sm font-medium mb-1">Sector</label>
+          <label className="mb-1.5 block text-sm font-medium text-[#0F172A]">Sector</label>
 
           <select
             name="secteurId"
             value={selectedLocation?.secteurId || formData.secteurId}
             onChange={handleChange}
             required
-            disabled={loadingSecteurs}
-            className="w-full border rounded-lg p-3"
+            disabled={loadingSecteurs || Boolean(selectedLocation?.secteurId)}
+            className={`${inputClass} disabled:bg-[#F8FAFC] disabled:text-[#64748B]`}
           >
             <option value="">Select a sector</option>
 
@@ -149,52 +165,70 @@ export default function CreateSiteForm({ onSiteCreated, selectedLocation }) {
               </option>
             ))}
           </select>
+          {selectedLocation?.secteurId && (
+            <p className="mt-1.5 text-xs text-[#64748B]">
+              Sector is determined by the selected point on the map.
+            </p>
+          )}
         </div>
 
         {/* Coordinates */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium mb-1">Longitude</label>
+            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#64748B]">
+              Longitude
+            </label>
 
             <input
               type="text"
               value={selectedLocation?.longitude ?? ""}
               readOnly
-              className="w-full border rounded-lg p-3 bg-gray-50"
+              className="h-9 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 font-mono text-xs text-[#64748B] outline-none placeholder:font-sans placeholder:text-slate-400"
               placeholder="Click on map"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Latitude</label>
+            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#64748B]">
+              Latitude
+            </label>
 
             <input
               type="text"
               value={selectedLocation?.latitude ?? ""}
               readOnly
-              className="w-full border rounded-lg p-3 bg-gray-50"
+              className="h-9 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 font-mono text-xs text-[#64748B] outline-none placeholder:font-sans placeholder:text-slate-400"
               placeholder="Click on map"
             />
           </div>
         </div>
 
         {!selectedLocation && (
-          <p className="text-sm text-blue-600">
-            Click inside a colored sector on the map to select a location.
+          <p className="flex items-start gap-2 rounded-lg border border-teal-200/80 bg-teal-50/70 p-3 text-xs leading-5 text-teal-900">
+            <MapPin size={15} className="mt-0.5 shrink-0 text-[#0D9488]" />
+            <span>Click inside a colored sector on the map to select a location.</span>
           </p>
         )}
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        <ErrorMessage>{error}</ErrorMessage>
 
-        {success && <p className="text-sm text-green-600">{success}</p>}
+        {success && (
+          <p
+            role="status"
+            className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"
+          >
+            <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
+            <span>{success}</span>
+          </p>
+        )}
 
-        <button
+        <Button
           type="submit"
           disabled={loading || loadingSecteurs || !selectedLocation}
-          className="w-full bg-blue-600 text-white rounded-lg p-3 hover:bg-blue-700 disabled:opacity-50"
+          className="h-10 w-full"
         >
           {loading ? "Creating..." : "Create Site"}
-        </button>
+        </Button>
       </form>
     </div>
   );
