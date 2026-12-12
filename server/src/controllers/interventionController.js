@@ -15,7 +15,6 @@ export const addClientInterventionNoteController = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-// CREATE
 export const createInterventionController = async (req, res, next) => {
   try {
     const intervention = await createIntervention(
@@ -33,7 +32,6 @@ export const createInterventionController = async (req, res, next) => {
   }
 };
 
-// READ ALL
 export const getMyInterventionsController = async (req, res, next) => {
   try {
     const interventions = await getMyInterventions(req.user._id);
@@ -48,7 +46,6 @@ export const getMyInterventionsController = async (req, res, next) => {
   }
 };
 
-// READ ONE
 export const getInterventionByIdController = async (req, res, next) => {
   try {
     const intervention = await getInterventionById(
@@ -65,7 +62,6 @@ export const getInterventionByIdController = async (req, res, next) => {
   }
 };
 
-// UPDATE
 export const updateInterventionController = async (req, res, next) => {
   try {
     const intervention = await updateIntervention(
@@ -84,7 +80,6 @@ export const updateInterventionController = async (req, res, next) => {
   }
 };
 
-// DELETE
 export const deleteInterventionController = async (req, res, next) => {
   try {
     const intervention = await deleteIntervention(

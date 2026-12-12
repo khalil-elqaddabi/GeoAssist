@@ -14,7 +14,6 @@ export default function EditSiteForm({ site, onSiteUpdated, onCancel }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // handle input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -24,7 +23,6 @@ export default function EditSiteForm({ site, onSiteUpdated, onCancel }) {
     }));
   };
 
-  // Submit updated site
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -69,7 +67,6 @@ export default function EditSiteForm({ site, onSiteUpdated, onCancel }) {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Site Name */}
         <div>
           <label className="mb-1.5 block text-sm font-medium text-[#0F172A]">Site name</label>
 
@@ -84,7 +81,6 @@ export default function EditSiteForm({ site, onSiteUpdated, onCancel }) {
           />
         </div>
 
-        {/* Address */}
         <div>
           <label className="mb-1.5 block text-sm font-medium text-[#0F172A]">Address</label>
 
@@ -99,10 +95,8 @@ export default function EditSiteForm({ site, onSiteUpdated, onCancel }) {
           />
         </div>
 
-        {/* Error */}
         <ErrorMessage>{error}</ErrorMessage>
 
-        {/* Success */}
         {success && (
           <p
             role="status"
@@ -113,7 +107,6 @@ export default function EditSiteForm({ site, onSiteUpdated, onCancel }) {
           </p>
         )}
 
-        {/* Buttons */}
         <div className="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:justify-end">
           <Button
             type="button"

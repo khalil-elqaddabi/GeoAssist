@@ -5,7 +5,6 @@ import {
   deleteSite,
 } from "../services/siteService.js";
 
-// GET /api/sites
 export const getMySitesController = async (req, res, next) => {
   try {
     const clientId = req.user._id;
@@ -22,7 +21,6 @@ export const getMySitesController = async (req, res, next) => {
   }
 };
 
-// POST /api/sites
 export const createSiteController = async (req, res, next) => {
   try {
     const clientId = req.user._id;
@@ -38,7 +36,6 @@ export const createSiteController = async (req, res, next) => {
     next(error);
   }
 };
-// PATCH
 export const updateSiteController = async (req, res, next) => {
   try {
     const clientId = req.user._id;

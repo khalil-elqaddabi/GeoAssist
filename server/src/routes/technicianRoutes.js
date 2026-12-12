@@ -18,7 +18,6 @@ import {
 
 const router = express.Router();
 
-// All routes require technician authentication
 router.use(authMiddleware, authorizeRole("technicien"));
 
 router.patch("/availability", updateAvailabilityController);

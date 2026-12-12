@@ -17,7 +17,6 @@ import StatusBadge from "../ui/StatusBadge";
 
 const emptyInterventions = [];
 
-// Fit the map to visible interventions, or to the sector boundaries if empty.
 function FitBounds({ sectors, interventions, fitBoundsTrigger }) {
   const map = useMap();
 
@@ -86,7 +85,6 @@ export default function MapView({
       : []
   ), [interventions]);
 
-  // Load sectors from Backend API
   useEffect(() => {
     const loadSectors = async () => {
       try {
@@ -96,7 +94,6 @@ export default function MapView({
           },
         });
 
-        // Convert MongoDB sectors into GeoJSON Features
         const features = result.data.map((sector) => ({
           type: "Feature",
           properties: {
@@ -124,7 +121,6 @@ export default function MapView({
     loadSectors();
   }, []);
 
-  // Define sector appearance
   const getSectorStyle = (feature) => ({
     color: "#ffffff",
     weight: 2,
@@ -190,7 +186,6 @@ export default function MapView({
             />
         )}
 
-        {/* Sites Markers */}
         {sites.map((site) => (
           <CircleMarker
             key={site._id}

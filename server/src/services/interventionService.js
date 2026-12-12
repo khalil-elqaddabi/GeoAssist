@@ -6,7 +6,6 @@ import Secteur from "../models/Secteur.js";
 import { point, booleanPointInPolygon } from "@turf/turf";
 import { addInterventionNote as saveInterventionNote } from "./technicianService.js";
 
-// Helper: validate GeoJSON Point
 const validateLocation = (location) => {
   if (
     !location ||
@@ -25,7 +24,6 @@ const validateLocation = (location) => {
   }
 };
 
-// Helper: validate MongoDB ID
 const validateId = (id) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
     const error = new Error("Invalid resource ID");
@@ -34,7 +32,6 @@ const validateId = (id) => {
   }
 };
 
-// Helper: check whether intervention can be edited
 const ensureEditable = (intervention) => {
   if (
     intervention.status !== "a_prendre_en_charge" ||
@@ -48,7 +45,6 @@ const ensureEditable = (intervention) => {
   }
 };
 
-// CREATE
 export const createIntervention = async (interventionData = {}, clientId) => {
   if (!interventionData || typeof interventionData !== "object" || Array.isArray(interventionData)) {
     const error = new Error("Intervention data must be an object");
@@ -87,8 +83,6 @@ export const createIntervention = async (interventionData = {}, clientId) => {
     throw error;
   }
 
-  // The Site is the source of truth for both the intervention location
-  // and its sector. Do not use coordinates or sector IDs sent by the client.
   validateLocation(site.location);
 
   const secteur = await Secteur.findOne({
@@ -129,7 +123,6 @@ export const createIntervention = async (interventionData = {}, clientId) => {
   return intervention;
 };
 
-// READ ALL - Client's interventions
 export const getMyInterventions = async (clientId) => {
   return await Intervention.find({
     client: clientId,
@@ -142,7 +135,6 @@ export const getMyInterventions = async (clientId) => {
     .sort({ createdAt: -1 });
 };
 
-// READ ONE
 export const getInterventionById = async (interventionId, clientId) => {
   validateId(interventionId);
 
@@ -165,7 +157,6 @@ export const getInterventionById = async (interventionId, clientId) => {
   return intervention;
 };
 
-// UPDATE
 export const updateIntervention = async (
   interventionId,
   updateData = {},
@@ -256,7 +247,6 @@ export const updateIntervention = async (
   return intervention;
 };
 
-// DELETE
 export const deleteIntervention = async (
   interventionId,
   clientId
@@ -274,7 +264,6 @@ export const deleteIntervention = async (
     throw error;
   }
 
-  // Only pending, unassigned interventions without notes can be deleted
   if (
     intervention.status !== "a_prendre_en_charge" ||
     intervention.technicien ||
