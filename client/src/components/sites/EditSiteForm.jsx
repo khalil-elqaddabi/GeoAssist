@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { CheckCircle2, Pencil } from "lucide-react";
 import { updateSite } from "../../services/siteService";
+import Button from "../ui/Button";
+import ErrorMessage from "../ui/ErrorMessage";
 
 export default function EditSiteForm({ site, onSiteUpdated, onCancel }) {
   const [formData, setFormData] = useState(() => ({
@@ -46,14 +49,29 @@ export default function EditSiteForm({ site, onSiteUpdated, onCancel }) {
 
   if (!site) return null;
 
+  const inputClass =
+    "h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm text-[#0F172A] outline-none transition-colors placeholder:text-slate-400 focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/15";
+
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm mb-6">
-      <h2 className="text-xl font-semibold mb-5">Edit Site: {site.name}</h2>
+    <div className="rounded-xl border border-[#0D9488]/30 bg-white p-5 shadow-[0_1px_2px_0_rgba(15,23,42,0.03)] ring-1 ring-[#0D9488]/10 sm:p-6">
+      <div className="mb-5 flex items-start gap-3 border-b border-slate-100 pb-4">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-[#0D9488]">
+          <Pencil size={15} />
+        </span>
+        <div className="min-w-0">
+          <h3 className="truncate text-[15px] font-semibold text-[#0F172A]">
+            Edit site: {site.name}
+          </h3>
+          <p className="mt-0.5 text-xs text-[#64748B]">
+            Update the name or address of this service location.
+          </p>
+        </div>
+      </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Site Name */}
         <div>
-          <label className="block text-sm font-medium mb-1">Site Name</label>
+          <label className="mb-1.5 block text-sm font-medium text-[#0F172A]">Site name</label>
 
           <input
             type="text"
@@ -61,14 +79,14 @@ export default function EditSiteForm({ site, onSiteUpdated, onCancel }) {
             value={formData.name}
             onChange={handleChange}
             required
-            className="w-full border rounded-lg p-3"
+            className={inputClass}
             placeholder="Site name"
           />
         </div>
 
         {/* Address */}
         <div>
-          <label className="block text-sm font-medium mb-1">Address</label>
+          <label className="mb-1.5 block text-sm font-medium text-[#0F172A]">Address</label>
 
           <input
             type="text"
@@ -76,35 +94,43 @@ export default function EditSiteForm({ site, onSiteUpdated, onCancel }) {
             value={formData.address}
             onChange={handleChange}
             required
-            className="w-full border rounded-lg p-3"
+            className={inputClass}
             placeholder="Site address"
           />
         </div>
 
         {/* Error */}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        <ErrorMessage>{error}</ErrorMessage>
 
         {/* Success */}
-        {success && <p className="text-sm text-green-600">{success}</p>}
+        {success && (
+          <p
+            role="status"
+            className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"
+          >
+            <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
+            <span>{success}</span>
+          </p>
+        )}
 
         {/* Buttons */}
-        <div className="flex gap-3">
-          <button
-            type="submit"
-            disabled={loading}
-            className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
-          >
-            {loading ? "Updating..." : "Save Changes"}
-          </button>
-
-          <button
+        <div className="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:justify-end">
+          <Button
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="bg-gray-200 px-5 py-2 rounded-lg hover:bg-gray-300"
+            variant="secondary"
           >
             Cancel
-          </button>
+          </Button>
+
+          <Button
+            type="submit"
+            disabled={loading}
+            className="sm:flex-1"
+          >
+            {loading ? "Updating..." : "Save Changes"}
+          </Button>
         </div>
       </form>
     </div>
