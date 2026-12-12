@@ -1,140 +1,174 @@
+import mongoose from "mongoose";
 import Site from "../models/Site.js";
 import Secteur from "../models/Secteur.js";
 import Intervention from "../models/Intervention.js";
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import { point } from "@turf/helpers";
 
+const badRequest = (message) => {
+  const error = new Error(message);
+  error.statusCode = 400;
+  return error;
+};
+
+const validateText = (value, fieldName) => {
+  if (typeof value !== "string" || !value.trim()) {
+    throw badRequest(`${fieldName} is required`);
+  }
+};
+
+const validateLocation = (location) => {
+  if (
+    !location ||
+    location.type !== "Point" ||
+    !Array.isArray(location.coordinates) ||
+    location.coordinates.length !== 2
+  ) {
+    throw badRequest("Location must be a GeoJSON Point with longitude and latitude");
+  }
+
+  const [longitude, latitude] = location.coordinates;
+  if (
+    typeof longitude !== "number" ||
+    typeof latitude !== "number" ||
+    !Number.isFinite(longitude) ||
+    !Number.isFinite(latitude) ||
+    longitude < -180 || longitude > 180 ||
+    latitude < -90 || latitude > 90
+  ) {
+    throw badRequest("Location coordinates are invalid");
+  }
+};
+
+const getActiveSector = async (sectorId) => {
+  if (!mongoose.isValidObjectId(sectorId)) {
+    throw badRequest("A valid sector ID is required");
+  }
+
+  const sector = await Secteur.findOne({ _id: sectorId, isActive: true });
+  if (!sector) {
+    const error = new Error("Sector not found or inactive");
+    error.statusCode = 404;
+    throw error;
+  }
+  return sector;
+};
+
+const validatePointInSector = (location, sector) => {
+  const isInside = booleanPointInPolygon(point(location.coordinates), sector.boundary);
+  if (!isInside) {
+    throw badRequest("Location is outside the selected sector");
+  }
+};
+
 export const getSites = async (clientId) => {
-  const sites = await Site.find({
-    client: clientId,
-  })
+  return Site.find({ client: clientId })
     .populate("secteur", "code label color")
     .sort({ createdAt: -1 });
-
-  return sites;
 };
 
-export const createSite = async (siteData, clientId) => {
+export const createSite = async (siteData = {}, clientId) => {
+  if (!siteData || typeof siteData !== "object" || Array.isArray(siteData)) {
+    throw badRequest("Site data must be an object");
+  }
+
   const { name, address, secteurId, location } = siteData;
+  validateText(name, "Site name");
+  validateText(address, "Site address");
+  validateLocation(location);
 
-  const secteur = await Secteur.findOne({
-    _id: secteurId,
-    isActive: true,
-  });
+  const sector = await getActiveSector(secteurId);
+  validatePointInSector(location, sector);
 
-  if (!secteur) {
-    const error = new Error("Invalid secteur");
-    error.statusCode = 400;
-    throw error;
-  }
-  const sitePoint = point(location.coordinates);
-
-  const isInsideSector = booleanPointInPolygon(sitePoint, secteur.boundary);
-  //   console.log(isInsideSector);
-
-  if (!isInsideSector) {
-    const error = new Error("Location is outside the selected sector");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  const site = await Site.create({
-    name,
-    address,
+  return Site.create({
+    name: name.trim(),
+    address: address.trim(),
     client: clientId,
-    secteur: secteur._id,
+    secteur: sector._id,
     location,
   });
-  return site;
 };
 
-export const updateSite = async (siteId, siteData, clientId) => {
-  //find the site and verify ownership
-  const site = await Site.findOne({
-    _id: siteId,
-    client: clientId,
-  });
+export const updateSite = async (siteId, siteData = {}, clientId) => {
+  if (!siteData || typeof siteData !== "object" || Array.isArray(siteData)) {
+    throw badRequest("Site data must be an object");
+  }
 
+  if (!mongoose.isValidObjectId(siteId)) {
+    throw badRequest("Invalid site ID");
+  }
+
+  const site = await Site.findOne({ _id: siteId, client: clientId });
   if (!site) {
     const error = new Error("Site not found");
     error.statusCode = 404;
     throw error;
   }
 
-  // check if the site has interventions
-  const hasInterventions = await Intervention.exists({
-    site: siteId,
-  });
+  const allowedFields = ["name", "address", "location", "secteurId"];
+  const receivedFields = Object.keys(siteData);
   if (
-    hasInterventions &&
-    (siteData.location !== undefined || siteData.secteurId !== undefined)
+    receivedFields.length === 0 ||
+    receivedFields.some((field) => !allowedFields.includes(field))
   ) {
-    const error = new Error(
-      "Site location and sector cannot be changed after the first intervention",
-    );
-    error.statusCode = 400;
-    throw error;
+    throw badRequest("Provide valid site fields to update");
   }
 
-  // update name and address
+  const locationOrSectorChanged =
+    siteData.location !== undefined || siteData.secteurId !== undefined;
+  if (locationOrSectorChanged) {
+    const hasInterventions = await Intervention.exists({ site: siteId });
+    if (hasInterventions) {
+      const error = new Error(
+        "Site location and sector cannot be changed after an intervention exists",
+      );
+      error.statusCode = 409;
+      throw error;
+    }
+  }
+
   if (siteData.name !== undefined) {
-    site.name = siteData.name;
+    validateText(siteData.name, "Site name");
+    site.name = siteData.name.trim();
   }
-
   if (siteData.address !== undefined) {
-    site.address = siteData.address;
+    validateText(siteData.address, "Site address");
+    site.address = siteData.address.trim();
   }
 
-  // Allow location and sector updates only
-  // before the first intervention
-  if (!hasInterventions) {
-    if (siteData.location !== undefined) {
-      site.location = siteData.location;
-    }
+  const finalLocation = siteData.location === undefined ? site.location : siteData.location;
+  validateLocation(finalLocation);
 
-    if (siteData.secteurId !== undefined) {
-      const secteur = await Secteur.findOne({
-        _id: siteData.secteurId,
-        isActive: true,
-      });
+  const finalSector = siteData.secteurId === undefined
+    ? await getActiveSector(site.secteur)
+    : await getActiveSector(siteData.secteurId);
+  validatePointInSector(finalLocation, finalSector);
 
-      if (!secteur) {
-        const error = new Error("Invalid or inactive secteur");
-        error.statusCode = 400;
-        throw error;
-      }
-
-      site.secteur = secteur._id;
-    }
-  }
-
+  site.location = finalLocation;
+  site.secteur = finalSector._id;
   await site.save();
-
   return site;
 };
 
 export const deleteSite = async (siteId, clientId) => {
-  const site = await Site.findOne({
-    _id: siteId,
-    client: clientId,
-  });
+  if (!mongoose.isValidObjectId(siteId)) {
+    throw badRequest("Invalid site ID");
+  }
+
+  const site = await Site.findOne({ _id: siteId, client: clientId });
   if (!site) {
     const error = new Error("Site not found");
     error.statusCode = 404;
     throw error;
   }
 
-  const hasInterventions = await Intervention.exists({
-    site: siteId,
-  });
-
+  const hasInterventions = await Intervention.exists({ site: siteId });
   if (hasInterventions) {
     const error = new Error("Cannot delete a site that has interventions");
-    error.statusCode = 400;
+    error.statusCode = 409;
     throw error;
   }
 
   await site.deleteOne();
-
   return site;
 };
