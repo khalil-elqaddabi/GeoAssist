@@ -60,7 +60,6 @@ export const addTechnicianNoteController = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-// PATCH /api/technicians/availability
 export const updateAvailabilityController = async (req, res, next) => {
   try {
     const technician = await updateAvailability(
@@ -80,7 +79,6 @@ export const updateAvailabilityController = async (req, res, next) => {
   }
 };
 
-// PATCH /api/technicians/location
 export const updateLocationController = async (req, res, next) => {
   try {
     const technician = await updateTechnicianLocation(
@@ -101,7 +99,6 @@ export const updateLocationController = async (req, res, next) => {
   }
 };
 
-// GET /api/technicians/interventions/nearby
 export const getNearbyInterventionsController = async (req, res, next) => {
   try {
     const radiusInMeters = Number(req.query.radius);
@@ -121,7 +118,6 @@ export const getNearbyInterventionsController = async (req, res, next) => {
   }
 };
 
-// PATCH /api/technicians/interventions/:id/take
 export const takeInterventionController = async (req, res, next) => {
   try {
     const intervention = await takeIntervention(

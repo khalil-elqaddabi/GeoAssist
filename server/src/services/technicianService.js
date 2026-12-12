@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 import User from "../models/User.js";
 import Intervention from "../models/Intervention.js";
 
-// Update technician availability
 export const updateAvailability = async (technicianId, availability) => {
   if (typeof availability !== "boolean") {
     const error = new Error("Availability must be a boolean");
@@ -33,7 +32,6 @@ export const updateAvailability = async (technicianId, availability) => {
   return technician;
 };
 
-// Check if technician can take an intervention
 export const canTakeIntervention = async (technicianId) => {
   if (!mongoose.isValidObjectId(technicianId)) {
     const error = new Error("Invalid technician ID");
@@ -72,7 +70,6 @@ export const canTakeIntervention = async (technicianId) => {
   return technician;
 };
 
-// Update technician geographic location
 export const updateTechnicianLocation = async (technicianId, location) => {
   if (!mongoose.isValidObjectId(technicianId)) {
     const error = new Error("Invalid technician ID");
@@ -132,10 +129,8 @@ export const updateTechnicianLocation = async (technicianId, location) => {
 };
 
 export const getNearbyInterventions = async (technicianId, radiusInMeters) => {
-  // Check technician availability and active missions
   const technician = await canTakeIntervention(technicianId);
 
-  // Check technician location
   if (
     !technician.location ||
     technician.location.type !== "Point" ||
@@ -152,7 +147,6 @@ export const getNearbyInterventions = async (technicianId, radiusInMeters) => {
     throw error;
   }
 
-  // Validate search radius
   if (
     typeof radiusInMeters !== "number" ||
     !Number.isFinite(radiusInMeters) ||
@@ -163,7 +157,6 @@ export const getNearbyInterventions = async (technicianId, radiusInMeters) => {
     throw error;
   }
 
-  // Find the 5 nearest available interventions
   const interventions = await Intervention.aggregate([
     {
       $geoNear: {
@@ -222,7 +215,6 @@ export const getNearbyInterventions = async (technicianId, radiusInMeters) => {
   return interventions;
 };
 
-// Return only the intervention details needed by the technician map.
 export const getTechnicianMapInterventions = async () => {
   const interventions = await Intervention.find({})
     .select("title description status location site secteur technicien")
@@ -387,7 +379,6 @@ export const addInterventionNote = async (
 
 
 export const takeIntervention = async (technicianId, interventionId) => {
-  // Check technician eligibility
   const technician = await canTakeIntervention(technicianId);
 
   if (
@@ -406,14 +397,12 @@ export const takeIntervention = async (technicianId, interventionId) => {
     throw error;
   }
 
-  // Validate intervention ID
   if (!mongoose.isValidObjectId(interventionId)) {
     const error = new Error("Invalid intervention ID");
     error.statusCode = 400;
     throw error;
   }
 
-  // Reserve the technician first
   const reservation = await User.findOneAndUpdate(
     {
       _id: technicianId,
@@ -433,7 +422,6 @@ export const takeIntervention = async (technicianId, interventionId) => {
     throw error;
   }
 
-  // Assign the intervention
   const intervention = await Intervention.findOneAndUpdate(
     {
       _id: interventionId,

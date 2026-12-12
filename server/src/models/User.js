@@ -33,7 +33,6 @@ const userSchema = new mongoose.Schema(
       default: false,
     },
 
-    // Set while a technician has an assigned or in-progress intervention.
     activeIntervention: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Intervention",

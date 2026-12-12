@@ -18,7 +18,6 @@ export default function CreateSiteForm({ onSiteCreated, selectedLocation }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Load active sectors
   useEffect(() => {
     const fetchSecteurs = async () => {
       try {
@@ -34,7 +33,6 @@ export default function CreateSiteForm({ onSiteCreated, selectedLocation }) {
     fetchSecteurs();
   }, []);
 
-  // Handle inputs
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -44,7 +42,6 @@ export default function CreateSiteForm({ onSiteCreated, selectedLocation }) {
     }));
   };
 
-  // Submit form
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -115,7 +112,6 @@ export default function CreateSiteForm({ onSiteCreated, selectedLocation }) {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Site name */}
         <div>
           <label className="mb-1.5 block text-sm font-medium text-[#0F172A]">Site name</label>
 
@@ -130,7 +126,6 @@ export default function CreateSiteForm({ onSiteCreated, selectedLocation }) {
           />
         </div>
 
-        {/* Address */}
         <div>
           <label className="mb-1.5 block text-sm font-medium text-[#0F172A]">Address</label>
 
@@ -145,7 +140,6 @@ export default function CreateSiteForm({ onSiteCreated, selectedLocation }) {
           />
         </div>
 
-        {/* Sector */}
         <div>
           <label className="mb-1.5 block text-sm font-medium text-[#0F172A]">Sector</label>
 
@@ -172,7 +166,6 @@ export default function CreateSiteForm({ onSiteCreated, selectedLocation }) {
           )}
         </div>
 
-        {/* Coordinates */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#64748B]">

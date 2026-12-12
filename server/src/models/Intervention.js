@@ -77,7 +77,6 @@ const interventionSchema = new mongoose.Schema(
       default: null,
     },
 
-    // Notes embedded inside the intervention
     notes: [
       {
         text: {
@@ -101,7 +100,6 @@ const interventionSchema = new mongoose.Schema(
       },
     ],
 
-    // Status history embedded inside the intervention
     historique: [
       {
         statut: {
@@ -133,7 +131,6 @@ const interventionSchema = new mongoose.Schema(
   }
 );
 
-// Geospatial index
 interventionSchema.index({ location: "2dsphere" });
 
 const Intervention = mongoose.model(
